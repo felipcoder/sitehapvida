@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diretório de Redes e Planilhas Operacionais</title>
+    <meta name="description" content="Consulta de redes com arquivos Excel (.xlsx) disponíveis para download e leitura de IA.">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 32px 16px;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+        p.subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        .search-box:focus {
+            border-color: #2563eb;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-ativo {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .badge-inativo {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            background-color: #16a34a;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .btn-download:hover {
+            background-color: #15803d;
+        }
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>Diretório Central de Redes e Planilhas</h1>
+            <p class="subtitle">Base oficial para consulta rápida e download de planilhas Excel (.xlsx).</p>
+        </header>
+
+        <input 
+            type="text" 
+            id="filtroInput" 
+            class="search-box" 
+            placeholder="Filtrar por rede, cidade, tipo ou nome da planilha..." 
+            onkeyup="executarFiltro()"
+        >
+
+        <table id="tabelaRedes">
+            <thead>
+                <tr>
+                    <th>Rede / Unidade</th>
+                    <th>Tipo de Serviço</th>
+                    <th>Cidade / Polo</th>
+                    <th>Status</th>
+                    <th>Arquivo (.xlsx)</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaCorpo">
+                <!-- Substitua com os nomes reais dos seus arquivos salvos em public/planilhas/ -->
+                <tr>
+                    <td><strong>Rede Central</strong></td>
+                    <td>Hospitalar</td>
+                    <td>Fortaleza</td>
+                    <td><span class="badge badge-ativo">Ativo</span></td>
+                    <td>
+                        <a class="btn-download" href="/planilhas/rede_central.xlsx" download>
+                            Baixar rede_central.xlsx
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Rede Norte</strong></td>
+                    <td>Ambulatorial</td>
+                    <td>Caucaia</td>
+                    <td><span class="badge badge-ativo">Ativo</span></td>
+                    <td>
+                        <a class="btn-download" href="/planilhas/rede_norte.xlsx" download>
+                            Baixar rede_norte.xlsx
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Rede Sul</strong></td>
+                    <td>Diagnóstico</td>
+                    <td>Maracanaú</td>
+                    <td><span class="badge badge-ativo">Ativo</span></td>
+                    <td>
+                        <a class="btn-download" href="/planilhas/rede_sul.xlsx" download>
+                            Baixar rede_sul.xlsx
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div id="mensagemVazia" class="no-results">
+            Nenhum registro encontrado para o termo pesquisado.
+        </div>
+    </main>
+
+    <script>
+        function executarFiltro() {
+            const termo = document.getElementById("filtroInput").value.toLowerCase().trim();
+            const linhas = document.getElementById("tabelaCorpo").getElementsByTagName("tr");
+            let encontrou = false;
+
+            for (let i = 0; i < linhas.length; i++) {
+                const textoLinha = linhas[i].textContent.toLowerCase();
+                if (textoLinha.includes(termo)) {
+                    linhas[i].style.display = "";
+                    encontrou = true;
+                } else {
+                    linhas[i].style.display = "none";
+                }
+            }
+
+            document.getElementById("mensagemVazia").style.display = (encontrou || termo === "") ? "none" : "block";
+        }
+    </script>
+</body>
+</html>
